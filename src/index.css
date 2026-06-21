@@ -13,30 +13,40 @@
   --font-serif: "Playfair Display", serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --animate-fade-in: fadeIn 0.6s ease-out;
-  --animate-slide-up: slideUp 0.8s ease-out;
-  --animate-slide-left: slideLeft 0.8s ease-out;
-  --animate-slide-right: slideRight 0.8s ease-out;
+  --animate-fade-in: fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-up: slideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-scale-in: scaleIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-shimmer: shimmer 2.5s ease-in-out infinite;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(40px); }
+  from { opacity: 0; transform: translateY(48px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes slideLeft {
-  from { opacity: 0; transform: translateX(40px); }
-  to { opacity: 1; transform: translateX(0); }
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }
 
-@keyframes slideRight {
-  from { opacity: 0; transform: translateX(-40px); }
-  to { opacity: 1; transform: translateX(0); }
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(201, 149, 60, 0.15); }
+  50% { box-shadow: 0 0 40px rgba(201, 149, 60, 0.3); }
 }
 
 html {
@@ -45,4 +55,39 @@ html {
 
 body {
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-moz-selection {
+  background: #C9953C;
+  color: #2D1810;
+}
+
+::selection {
+  background: #C9953C;
+  color: #2D1810;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F5E6CA;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C9953C;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8B6914;
+}
+
+@media print {
+  nav, footer, .no-print { display: none !important; }
+  #brochure-content { box-shadow: none !important; padding: 0 !important; }
+  body { background: white !important; }
 }
