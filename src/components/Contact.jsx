@@ -1,8 +1,80 @@
+import { useState } from 'react'
+import useInView from '../hooks/useInView'
+
+const FORM_ENDPOINT = ''
+
+const initialForm = { name: '', email: '', phone: '', event: '', message: '' }
+
+function validate(form) {
+  const errors = {}
+  if (!form.name.trim()) errors.name = 'Name is required'
+  if (!form.email.trim()) errors.email = 'Email is required'
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errors.email = 'Invalid email address'
+  if (!form.phone.trim()) errors.phone = 'Phone is required'
+  else if (!/^[+]?[\d\s-]{10,15}$/.test(form.phone)) errors.phone = 'Invalid phone number'
+  if (!form.message.trim()) errors.message = 'Message is required'
+  return errors
+}
+
 export default function Contact() {
+  const [form, setForm] = useState(initialForm)
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState('idle') // idle | loading | success | error
+  const [ref, inView] = useInView()
+
+  const handleChange = (e) => {
+    const { id, value } = e.target
+    setForm((prev) => ({ ...prev, [id]: value }))
+    if (errors[id]) setErrors((prev) => ({ ...prev, [id]: '' }))
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    const validationErrors = validate(form)
+    setErrors(validationErrors)
+    if (Object.keys(validationErrors).length > 0) return
+
+    setStatus('loading')
+
+    if (!FORM_ENDPOINT) {
+      await new Promise((r) => setTimeout(r, 1000))
+      console.log('Form data:', form)
+      setStatus('success')
+      setForm(initialForm)
+      setTimeout(() => setStatus('idle'), 4000)
+      return
+    }
+
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!res.ok) throw new Error('Submission failed')
+      setStatus('success')
+      setForm(initialForm)
+      setTimeout(() => setStatus('idle'), 4000)
+    } catch {
+      setStatus('error')
+      setTimeout(() => setStatus('idle'), 4000)
+    }
+  }
+
+  const inputClass = (field) =>
+    `w-full px-4 py-3 bg-warm border rounded-sm text-charcoal placeholder-charcoal/30 focus:outline-none transition-colors ${
+      errors[field] ? 'border-red-400 focus:border-red-500' : 'border-warm-dark/40 focus:border-gold'
+    }`
+
   return (
     <section id="contact" className="py-20 md:py-28 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 animate-fade-in">
+        <div
+          ref={ref}
+          className={`text-center mb-16 transition-all duration-700 ${
+            inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
+        >
           <h2 className="text-4xl md:text-5xl font-serif text-charcoal mb-4">Get in Touch</h2>
           <div className="w-16 h-0.5 bg-gold mx-auto mb-6" />
           <p className="text-charcoal/60 max-w-2xl mx-auto text-lg leading-relaxed">
@@ -12,29 +84,21 @@ export default function Contact() {
 
         <div className="grid lg:grid-cols-2 gap-12">
           <div>
-            <form className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6" noValidate>
               <div className="grid sm:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium text-charcoal/80 mb-2 tracking-wider uppercase">
                     Your Name
                   </label>
-                  <input
-                    type="text"
-                    id="name"
-                    className="w-full px-4 py-3 bg-warm border border-warm-dark/40 rounded-sm text-charcoal placeholder-charcoal/30 focus:outline-none focus:border-gold transition-colors"
-                    placeholder="Enter your name"
-                  />
+                  <input type="text" id="name" value={form.name} onChange={handleChange} className={inputClass('name')} placeholder="Enter your name" />
+                  {errors.name && <p className="mt-1 text-red-400 text-xs">{errors.name}</p>}
                 </div>
                 <div>
                   <label htmlFor="email" className="block text-sm font-medium text-charcoal/80 mb-2 tracking-wider uppercase">
                     Email Address
                   </label>
-                  <input
-                    type="email"
-                    id="email"
-                    className="w-full px-4 py-3 bg-warm border border-warm-dark/40 rounded-sm text-charcoal placeholder-charcoal/30 focus:outline-none focus:border-gold transition-colors"
-                    placeholder="Enter your email"
-                  />
+                  <input type="email" id="email" value={form.email} onChange={handleChange} className={inputClass('email')} placeholder="Enter your email" />
+                  {errors.email && <p className="mt-1 text-red-400 text-xs">{errors.email}</p>}
                 </div>
               </div>
 
@@ -42,23 +106,15 @@ export default function Contact() {
                 <label htmlFor="phone" className="block text-sm font-medium text-charcoal/80 mb-2 tracking-wider uppercase">
                   Phone Number
                 </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  className="w-full px-4 py-3 bg-warm border border-warm-dark/40 rounded-sm text-charcoal placeholder-charcoal/30 focus:outline-none focus:border-gold transition-colors"
-                  placeholder="Enter your phone number"
-                />
+                <input type="tel" id="phone" value={form.phone} onChange={handleChange} className={inputClass('phone')} placeholder="Enter your phone number" />
+                {errors.phone && <p className="mt-1 text-red-400 text-xs">{errors.phone}</p>}
               </div>
 
               <div>
                 <label htmlFor="event" className="block text-sm font-medium text-charcoal/80 mb-2 tracking-wider uppercase">
                   Event Type
                 </label>
-                <select
-                  id="event"
-                  className="w-full px-4 py-3 bg-warm border border-warm-dark/40 rounded-sm text-charcoal focus:outline-none focus:border-gold transition-colors"
-                  defaultValue=""
-                >
+                <select id="event" value={form.event} onChange={handleChange} className={inputClass('event')} defaultValue="">
                   <option value="" disabled>Select event type</option>
                   <option value="wedding">Wedding / Reception</option>
                   <option value="engagement">Engagement</option>
@@ -73,20 +129,31 @@ export default function Contact() {
                 <label htmlFor="message" className="block text-sm font-medium text-charcoal/80 mb-2 tracking-wider uppercase">
                   Message
                 </label>
-                <textarea
-                  id="message"
-                  rows={5}
-                  className="w-full px-4 py-3 bg-warm border border-warm-dark/40 rounded-sm text-charcoal placeholder-charcoal/30 focus:outline-none focus:border-gold transition-colors resize-none"
-                  placeholder="Tell us about your event..."
-                />
+                <textarea id="message" rows={5} value={form.message} onChange={handleChange} className={inputClass('message')} placeholder="Tell us about your event..." />
+                {errors.message && <p className="mt-1 text-red-400 text-xs">{errors.message}</p>}
               </div>
 
               <button
-                type="button"
-                className="w-full sm:w-auto px-10 py-4 bg-gold text-charcoal font-semibold tracking-wider uppercase text-sm hover:bg-gold-light transition-all duration-300 rounded-sm"
+                type="submit"
+                disabled={status === 'loading'}
+                className="w-full sm:w-auto px-10 py-4 bg-gold text-charcoal font-semibold tracking-wider uppercase text-sm hover:bg-gold-light transition-all duration-300 rounded-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-3"
               >
-                Send Message
+                {status === 'loading' ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-charcoal/30 border-t-charcoal rounded-full animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  'Send Message'
+                )}
               </button>
+
+              {status === 'success' && (
+                <p className="text-green-600 text-sm mt-2">Message sent successfully! We&apos;ll get back to you soon.</p>
+              )}
+              {status === 'error' && (
+                <p className="text-red-400 text-sm mt-2">Something went wrong. Please try again or call us directly.</p>
+              )}
             </form>
           </div>
 

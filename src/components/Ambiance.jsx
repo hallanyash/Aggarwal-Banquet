@@ -21,11 +21,20 @@ const ambianceItems = [
   },
 ]
 
+import useInView from '../hooks/useInView'
+
 export default function Ambiance() {
+  const [ref, inView] = useInView()
+
   return (
     <section id="ambiance" className="py-20 md:py-28 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 animate-fade-in">
+        <div
+          ref={ref}
+          className={`text-center mb-16 transition-all duration-700 ${
+            inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+          }`}
+        >
           <h2 className="text-4xl md:text-5xl font-serif text-charcoal mb-4">The Ambiance</h2>
           <div className="w-16 h-0.5 bg-gold mx-auto mb-6" />
           <p className="text-charcoal/60 max-w-2xl mx-auto text-lg leading-relaxed">
